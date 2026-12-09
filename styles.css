@@ -42,6 +42,17 @@ h2 { font-size: 26px; margin-top: 12px; }
 .tip { margin: 12px 0 0; color: var(--muted); font-size: 15px; }
 .tip strong { color: var(--ink); }
 
+.stage {
+  width: 100%;
+  aspect-ratio: 5 / 3;
+  border-radius: 14px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 85%, #2b231e 0%, #15110f 75%);
+}
+.stage canvas { display: block; cursor: grab; border-radius: 14px; }
+.stage canvas:active { cursor: grabbing; }
+.stage canvas:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+.hint { margin: 6px 0 0; text-align: center; color: var(--muted); font-size: 13px; }
 .figure { display: block; width: 100%; height: auto; border-radius: 14px; }
 .figure polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .floor { stroke: var(--line); stroke-width: 2; }

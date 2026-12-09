@@ -55,3 +55,20 @@ test('sorteio: com um único item, devolve sempre ele', () => {
   assert.equal(bag.next(), 'só');
   assert.equal(bag.next(), 'só');
 });
+
+test('pose 3D: toda posição vira geometria finita, dentro da cena, sem segmentos vazios', async () => {
+  const { buildPose, FLOOR_Y } = await import('../js/pose3d.js');
+  for (const p of POSITIONS) {
+    const { people, props } = buildPose(p);
+    assert.equal(people.length, 2, p.id);
+    const all = [...people.flatMap((x) => [...x.limbs, ...x.limbs.map((l) => ({ a: l.b, b: l.a }))]), ...props];
+    for (const { a, b } of all) {
+      for (const v of [...a, ...b]) assert.ok(Number.isFinite(v), `${p.id}: coordenada inválida`);
+      assert.ok(Math.hypot(...a.map((c, i) => c - b[i])) > 0.01, `${p.id}: segmento de comprimento zero`);
+      for (const [x, y, z] of [a, b]) {
+        assert.ok(Math.abs(x) <= 5.1 && y >= FLOOR_Y - 0.6 && y <= 3.1 && Math.abs(z) <= 1.2, `${p.id}: ponto fora da cena (${x},${y},${z})`);
+      }
+    }
+    for (const x of people) assert.ok(x.limbs.some((l) => l.torso), `${p.id}: pessoa ${x.c} sem tronco`);
+  }
+});

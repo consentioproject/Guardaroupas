@@ -7,6 +7,22 @@ const card = document.getElementById('card');
 const button = document.getElementById('draw');
 const left = document.getElementById('left');
 
+// O 3D é carregado só no primeiro sorteio. viewer: undefined = ainda não tentou,
+// null = indisponível (sem WebGL ou falha ao carregar), objeto = funcionando.
+const stage = Object.assign(document.createElement('div'), { className: 'stage' });
+let viewer;
+
+async function ensureViewer() {
+  if (viewer !== undefined) return viewer;
+  try {
+    const { createViewer } = await import('./viewer.js');
+    viewer = createViewer(stage);
+  } catch {
+    viewer = null;
+  }
+  return viewer;
+}
+
 function text(tag, cls, content) {
   const node = document.createElement(tag);
   if (cls) node.className = cls;
@@ -14,17 +30,25 @@ function text(tag, cls, content) {
   return node;
 }
 
-function show(pos) {
+async function show(pos) {
   const tip = document.createElement('p');
   tip.className = 'tip';
   tip.append(text('strong', '', 'Dica: '), pos.dica);
 
-  card.replaceChildren(drawFigure(pos), text('h2', '', pos.nome), text('p', 'desc', pos.descricao), tip);
+  const hint = text('p', 'hint', 'Arraste a figura para girar.');
+  card.replaceChildren(stage, hint, text('h2', '', pos.nome), text('p', 'desc', pos.descricao), tip);
   button.textContent = 'Sortear outra';
   left.textContent =
     bag.remaining > 0
       ? `Faltam ${bag.remaining} antes de repetir alguma.`
       : 'Todas já saíram; a próxima começa uma nova rodada.';
+
+  if (await ensureViewer()) {
+    viewer.setPose(pos);
+  } else {
+    stage.replaceChildren(drawFigure(pos));
+    hint.remove();
+  }
 }
 
 button.addEventListener('click', () => show(bag.next()));
