@@ -2,6 +2,8 @@
 // Visual "3D neutro": bonecos de manequim feitos de tubos com sombreamento, cabeças
 // esféricas e sombra no chão. Pessoa "a" = rosa, pessoa "b" = azul.
 
+import { faces, skeleton } from './rig.js';
+
 const NS = 'http://www.w3.org/2000/svg';
 
 const TONES = {
@@ -31,6 +33,21 @@ function defs() {
 }
 
 const pts = (s) => s.split(' ').map((p) => p.split(',').map(Number));
+const str = (v) => v.map((q) => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(' ');
+
+// Esqueleto 2D -> polilinhas (tronco primeiro) e centro da cabeça, para o desenho em traços.
+function strokes(fig, face) {
+  const sk = skeleton(fig, face);
+  return {
+    c: fig.c,
+    h: sk.head,
+    p: [
+      str([sk.pelvis, sk.neck]),
+      ...sk.legs.map((l) => str([l.hip, l.knee, l.ankle, l.toe])),
+      ...sk.arms.map((a) => str([a.shoulder, a.elbow, a.wrist, a.hand])),
+    ],
+  };
+}
 
 function person(fig) {
   const tone = TONES[fig.c];
@@ -69,6 +86,7 @@ export function drawFigure(pos) {
     el('polyline', { points: '4,109 196,109', class: 'floor' }),
   );
   for (const p of pos.cenario ?? []) svg.append(el('polyline', { points: p, class: 'prop' }));
-  for (const fig of pos.figuras) svg.append(person(fig));
+  const face = faces(pos.figuras);
+  pos.figuras.forEach((fig, i) => svg.append(person(strokes(fig, face[i]))));
   return svg;
 }

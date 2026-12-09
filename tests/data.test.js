@@ -17,15 +17,21 @@ test('cada posição tem todos os campos e ids únicos', () => {
   }
 });
 
-test('cada posição desenha exatamente duas pessoas (a e b), dentro do quadro', () => {
+test('cada posição desenha exatamente duas pessoas (a e b), com o corpo dentro do quadro', async () => {
+  const { skeleton, faces, joints2d } = await import('../js/rig.js');
   for (const p of POSITIONS) {
     assert.deepEqual(p.figuras.map((f) => f.c).sort(), ['a', 'b'], p.id);
-    const polylines = [...(p.cenario ?? []), ...p.figuras.flatMap((f) => f.p)];
-    for (const f of p.figuras) assert.ok(inFrame(f.h), `${p.id}: cabeça fora do quadro`);
-    for (const pl of polylines) {
+    for (const pl of p.cenario ?? []) {
       assert.match(pl, POINTS, `${p.id}: polilinha inválida "${pl}"`);
       for (const pt of pl.split(' ')) assert.ok(inFrame(pt.split(',').map(Number)), `${p.id}: ponto fora "${pt}"`);
     }
+    const face = faces(p.figuras);
+    p.figuras.forEach((f, i) => {
+      assert.equal(f.l.length, 2, `${p.id}: ${f.c} precisa de 2 pernas`);
+      assert.equal(f.a.length, 2, `${p.id}: ${f.c} precisa de 2 braços`);
+      for (const v of [...f.p, f.t, f.k ?? 0, ...f.l.flat(), ...f.a.flat()]) assert.ok(Number.isFinite(v), `${p.id}: número inválido`);
+      for (const q of joints2d(skeleton(f, face[i]))) assert.ok(inFrame(q), `${p.id}: ${f.c} tem articulação fora do quadro (${q})`);
+    });
   }
 });
 
@@ -56,19 +62,27 @@ test('sorteio: com um único item, devolve sempre ele', () => {
   assert.equal(bag.next(), 'só');
 });
 
-test('pose 3D: toda posição vira geometria finita, dentro da cena, sem segmentos vazios', async () => {
+test('pose 3D: toda posição vira articulações finitas, dentro da cena, com ossos do tamanho certo', async () => {
   const { buildPose, FLOOR_Y } = await import('../js/pose3d.js');
+  const { LEN } = await import('../js/rig.js');
+  const bone = (a, b) => Math.hypot(...a.map((c, i) => c - b[i])) * 20; // em px
   for (const p of POSITIONS) {
     const { people, props } = buildPose(p);
     assert.equal(people.length, 2, p.id);
-    const all = [...people.flatMap((x) => [...x.limbs, ...x.limbs.map((l) => ({ a: l.b, b: l.a }))]), ...props];
-    for (const { a, b } of all) {
-      for (const v of [...a, ...b]) assert.ok(Number.isFinite(v), `${p.id}: coordenada inválida`);
-      assert.ok(Math.hypot(...a.map((c, i) => c - b[i])) > 0.01, `${p.id}: segmento de comprimento zero`);
-      for (const [x, y, z] of [a, b]) {
-        assert.ok(Math.abs(x) <= 5.1 && y >= FLOOR_Y - 0.6 && y <= 3.1 && Math.abs(z) <= 1.2, `${p.id}: ponto fora da cena (${x},${y},${z})`);
+    for (const x of people) {
+      assert.ok(Math.abs(bone(x.pelvis, x.neck) - LEN.torso) < 0.01, `${p.id}: tronco com tamanho errado`);
+      for (const l of x.legs) {
+        assert.ok(Math.abs(bone(l.hip, l.knee) - LEN.thigh) < 0.01 && Math.abs(bone(l.knee, l.ankle) - LEN.shin) < 0.01, `${p.id}: perna deformada`);
+      }
+      for (const a of x.arms) {
+        assert.ok(Math.abs(bone(a.shoulder, a.elbow) - LEN.upper) < 0.01 && Math.abs(bone(a.elbow, a.wrist) - LEN.fore) < 0.01, `${p.id}: braço deformado`);
+      }
+      const pts = [x.pelvis, x.neck, x.head, ...x.legs.flatMap((l) => [l.knee, l.ankle, l.toe]), ...x.arms.flatMap((a) => [a.elbow, a.wrist, a.hand])];
+      for (const [px, py, pz] of pts) {
+        assert.ok([px, py, pz].every(Number.isFinite), `${p.id}: coordenada inválida`);
+        assert.ok(Math.abs(px) <= 5.1 && py >= FLOOR_Y - 0.5 && py <= 3.1 && Math.abs(pz) <= 1.2, `${p.id}: ponto fora da cena (${px},${py},${pz})`);
       }
     }
-    for (const x of people) assert.ok(x.limbs.some((l) => l.torso), `${p.id}: pessoa ${x.c} sem tronco`);
+    for (const { a, b } of props) assert.ok(Math.hypot(...a.map((c, i) => c - b[i])) > 0.01, `${p.id}: apoio de comprimento zero`);
   }
 });
