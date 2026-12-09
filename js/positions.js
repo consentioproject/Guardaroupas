@@ -116,4 +116,99 @@ export const POSITIONS = [
       { c: 'b', h: [108, 28], p: ['108,38 100,68', '100,68 94,108', '100,68 108,108', '106,48 82,62 78,64'] },
     ],
   },
+  {
+    id: 'brucos',
+    nome: 'Bruços',
+    descricao: 'Uma pessoa deitada de barriga para baixo; a outra deita por cima, apoiada nos braços.',
+    dica: 'Um travesseiro sob o quadril de quem está embaixo alivia a lombar. Vai bem em ritmo bem lento.',
+    figuras: [
+      { c: 'a', h: [28, 98], p: ['38,100 100,100', '100,100 150,100', '48,100 30,106'] },
+      { c: 'b', h: [60, 72], p: ['69,76 124,84', '78,78 78,100', '124,84 160,98', '124,84 150,104'] },
+    ],
+  },
+  {
+    id: 'dobradinha',
+    nome: 'Dobradinha',
+    descricao: 'Uma pessoa deitada de costas, com as pernas dobradas em direção ao peito; a outra ajoelhada, de frente.',
+    dica: 'Segure as pernas na altura que for confortável, e quem está embaixo avisa se precisar baixar.',
+    figuras: [
+      { c: 'a', h: [26, 100], p: ['36,102 90,102', '90,102 108,72 124,60', '90,102 112,76 128,66'] },
+      { c: 'b', h: [150, 34], p: ['150,44 148,86', '148,86 146,102 172,104', '150,54 130,62 126,64'] },
+    ],
+  },
+  {
+    id: 'ajoelhados-de-frente',
+    nome: 'Ajoelhados de frente',
+    descricao: 'Os dois ajoelhados, de frente, abraçados, cada um apoiado nos próprios joelhos.',
+    dica: 'Boa para beijo e conversa ao pé do ouvido. Uma almofada sob os joelhos ajuda.',
+    figuras: [
+      { c: 'a', h: [82, 34], p: ['82,44 82,84', '82,84 82,102 58,104', '82,54 108,62'] },
+      { c: 'b', h: [114, 34], p: ['114,44 114,84', '114,84 114,102 138,104', '114,54 88,62'] },
+    ],
+  },
+  {
+    id: 'trono',
+    nome: 'Trono',
+    descricao: 'Uma pessoa sentada, apoiada nas mãos para trás; a outra senta no colo, de frente.',
+    dica: 'Quem está sentado descansa as costas nas mãos ou em almofadas. O ritmo é de balanço suave.',
+    figuras: [
+      { c: 'b', h: [50, 62], p: ['56,72 74,98', '56,72 44,100', '74,98 128,102'] },
+      { c: 'a', h: [94, 36], p: ['92,92 94,46', '92,92 66,98', '94,54 64,70'] },
+    ],
+  },
+  {
+    id: 'cadeira-invertida',
+    nome: 'Cadeira invertida',
+    descricao: 'Uma pessoa sentada numa cadeira firme; a outra senta no colo, de costas, recostada no peito.',
+    dica: 'Boa para abraços e carinho. Escolha uma cadeira sem rodinhas.',
+    cenario: ['60,38 60,106', '60,82 114,82', '114,82 114,106'],
+    figuras: [
+      { c: 'b', h: [76, 30], p: ['76,40 74,78', '74,80 108,82', '108,82 108,106', '76,52 100,62'] },
+      { c: 'a', h: [90, 24], p: ['92,34 96,72', '96,76 126,82 128,104', '92,44 82,34'] },
+    ],
+  },
+  {
+    id: 'perna-elevada',
+    nome: 'Perna elevada',
+    descricao: 'Os dois em pé, de frente; uma pessoa apoia uma perna num banquinho.',
+    dica: 'Um banco firme, na altura do quadril, evita desequilíbrio. Apoie-se na parede se precisar.',
+    cenario: ['134,88 168,88', '138,88 138,108', '164,88 164,108'],
+    figuras: [
+      { c: 'a', h: [96, 24], p: ['96,34 96,70', '96,70 92,106', '96,70 128,78 152,86', '96,44 112,50'] },
+      { c: 'b', h: [116, 22], p: ['116,32 114,70', '114,70 108,106', '114,70 120,106', '116,44 98,52'] },
+    ],
+  },
+  {
+    id: 'braco-do-sofa',
+    nome: 'Braço do sofá',
+    descricao: 'Uma pessoa inclinada para frente sobre o braço do sofá; a outra em pé, atrás.',
+    dica: 'Uma almofada sobre o braço do sofá evita incômodo. Combinem o ritmo antes.',
+    cenario: ['40,76 96,76', '44,76 44,108', '92,76 92,108'],
+    figuras: [
+      { c: 'a', h: [48, 66], p: ['60,66 104,62', '104,62 102,106', '104,62 112,106', '64,68 60,92'] },
+      { c: 'b', h: [150, 30], p: ['150,40 146,70', '146,70 142,106', '146,70 154,106', '148,50 128,60 112,62'] },
+    ],
+  },
+  {
+    id: 'almofada',
+    nome: 'Almofada',
+    descricao: 'Uma pessoa deitada de costas com um travesseiro sob o quadril; a outra ajoelhada, de frente.',
+    dica: 'O travesseiro muda o ângulo sem esforço. Teste alturas diferentes até achar a boa.',
+    cenario: ['66,102 98,102'],
+    figuras: [
+      { c: 'a', h: [26, 100], p: ['36,102 80,96', '80,96 112,82 140,86', '44,102 56,108'] },
+      { c: 'b', h: [156, 34], p: ['156,44 154,86', '154,86 152,102 178,104', '156,54 136,62 132,64'] },
+    ],
+  },
+  {
+    id: 'contra-a-parede',
+    nome: 'Contra a parede',
+    descricao: 'Uma pessoa com as costas na parede, sustentada pela outra, com as pernas ao redor da cintura.',
+    dica: 'Exige força e firmeza: só tente se os dois estiverem confortáveis, e desça sem pressa se cansar.',
+    cenario: ['30,10 30,108'],
+    figuras: [
+      { c: 'a', h: [38, 26], p: ['38,36 44,70', '44,70 72,78 68,92', '40,44 66,40'] },
+      { c: 'b', h: [68, 28], p: ['68,38 62,76', '62,76 56,106', '62,76 70,106', '66,48 46,62'] },
+    ],
+  },
 ];
