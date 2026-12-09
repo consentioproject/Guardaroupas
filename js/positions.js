@@ -10,8 +10,8 @@ export const POSITIONS = [
     descricao: 'A clássica: uma pessoa deitada de costas, a outra por cima, de frente.',
     dica: 'Joelhos dobrados e um travesseiro sob o quadril mudam bastante o ângulo e o conforto.',
     figuras: [
-      { c: 'a', p: [100, 103], t: 180, k: 0, l: [[55, -60], [62, -70]], a: [[180, 180], [170, 175]], ls: 0.7 },
-      { c: 'b', p: [106, 89], t: 170, k: -10, l: [[-20, -8], [-25, -10]], a: [[-75, 175], [-70, 170]], fl: true, as: 0.65 },
+      { c: 'a', p: [100, 103], t: 180, k: 0, l: [[55, -60], [62, -70]], a: [[180, 180], [170, 175]] },
+      { c: 'b', p: [106, 89], t: 170, k: -10, l: [[-20, -8], [-25, -10]], a: [[-75, 175], [-70, 170]], fl: true },
     ],
   },
   {
@@ -21,7 +21,7 @@ export const POSITIONS = [
     dica: 'Quem está por cima controla ritmo e profundidade. Apoiar as mãos no peito do outro ajuda no equilíbrio.',
     figuras: [
       { c: 'a', p: [112, 103], t: 180, k: 0, l: [[0, -5], [8, -3]], a: [[30, 55], [20, 45]] },
-      { c: 'b', p: [114, 82], t: 92, k: 0, l: [[-90, -3], [-90, 3]], a: [[-105, -125], [-95, -120]], f: -1, ls: 0.75 },
+      { c: 'b', p: [114, 82], t: 92, k: 0, l: [[-90, -3], [-90, 3]], a: [[-105, -125], [-95, -120]], f: -1 },
     ],
   },
   {
@@ -31,7 +31,7 @@ export const POSITIONS = [
     dica: 'Apoie as mãos nas pernas ou na cama; inclinar o corpo para frente muda a sensação.',
     figuras: [
       { c: 'a', p: [112, 103], t: 180, k: 0, l: [[0, -5], [8, -3]], a: [[30, 55], [20, 45]] },
-      { c: 'b', p: [110, 82], t: 62, k: 0, l: [[-90, 180], [-90, 177]], a: [[-80, -85], [-70, -80]], f: 1, ls: 0.75 },
+      { c: 'b', p: [110, 82], t: 62, k: 0, l: [[-90, 180], [-90, 177]], a: [[-80, -85], [-70, -80]], f: 1 },
     ],
   },
   {
@@ -62,7 +62,7 @@ export const POSITIONS = [
     dica: 'Muito contato visual e beijos, com movimento curtinho. Boa para ir com calma.',
     figuras: [
       { c: 'a', p: [88, 103], t: 90, k: 0, l: [[20, 200], [10, 190]], a: [[20, 40], [30, 50]], f: 1 },
-      { c: 'b', p: [106, 88], t: 90, k: 0, l: [[195, 200], [190, 195]], a: [[200, 230], [205, 235]], f: -1, ls: 0.75 },
+      { c: 'b', p: [106, 88], t: 90, k: 0, l: [[195, 200], [190, 195]], a: [[200, 230], [205, 235]], f: -1 },
     ],
   },
   {
@@ -71,8 +71,8 @@ export const POSITIONS = [
     descricao: 'Os dois em pé, corpos juntos. Quem for mais baixo pode subir num degrau.',
     dica: 'Uma parede nas costas dá estabilidade; um pé apoiado numa cadeira ajuda a alinhar a altura.',
     figuras: [
-      { c: 'a', p: [94, 61], t: 90, k: 0, l: [[-92, -90], [-88, -92]], a: [[-60, -10], [-55, -5]], f: 1, as: 0.65 },
-      { c: 'b', p: [112, 61], t: 90, k: 0, l: [[-88, -90], [-92, -88]], a: [[-120, 190], [-115, 185]], f: -1, as: 0.65 },
+      { c: 'a', p: [94, 61], t: 90, k: 0, l: [[-92, -90], [-88, -92]], a: [[-60, -10], [-55, -5]], f: 1 },
+      { c: 'b', p: [112, 61], t: 90, k: 0, l: [[-88, -90], [-92, -88]], a: [[-120, 190], [-115, 185]], f: -1 },
     ],
   },
   {
@@ -82,8 +82,8 @@ export const POSITIONS = [
     dica: 'Use uma cadeira sem rodinhas. Um abraço firme dá segurança e aproxima os corpos.',
     cenario: ['60,44 60,108','60,90 112,90','112,90 112,108'],
     figuras: [
-      { c: 'a', p: [104, 72], t: 90, k: 0, l: [[200, 190], [200, 190]], a: [[190, 215], [200, 225]], f: -1, ls: 0.75 },
-      { c: 'b', p: [84, 81], t: 90, k: 0, l: [[0, -90], [2, -88]], a: [[-30, -50], [-20, -40]], f: 1, as: 0.65 },
+      { c: 'a', p: [104, 72], t: 90, k: 0, l: [[200, 190], [200, 190]], a: [[190, 215], [200, 225]], f: -1 },
+      { c: 'b', p: [84, 81], t: 90, k: 0, l: [[0, -90], [2, -88]], a: [[-30, -50], [-20, -40]], f: 1 },
     ],
   },
   {
@@ -126,7 +126,7 @@ export const POSITIONS = [
     dica: 'Um travesseiro sob o quadril de quem está embaixo alivia a lombar. Vai bem em ritmo bem lento.',
     figuras: [
       { c: 'a', p: [100, 103], t: 180, k: 0, l: [[0, -5], [6, -4]], a: [[180, 180], [180, 175]], fl: true },
-      { c: 'b', p: [114, 90], t: 178, k: -10, l: [[0, -6], [4, -3]], a: [[-60, 180], [-65, 175]], fl: true, as: 0.65 },
+      { c: 'b', p: [114, 90], t: 178, k: -10, l: [[0, -6], [4, -3]], a: [[-60, 180], [-65, 175]], fl: true },
     ],
   },
   {
@@ -145,8 +145,8 @@ export const POSITIONS = [
     descricao: 'Os dois ajoelhados, de frente, abraçados, cada um apoiado nos próprios joelhos.',
     dica: 'Boa para beijo e conversa ao pé do ouvido. Uma almofada sob os joelhos ajuda.',
     figuras: [
-      { c: 'a', p: [88, 81], t: 90, k: 0, l: [[-92, 180], [-88, 178]], a: [[-60, -10], [-55, -5]], f: 1, as: 0.65 },
-      { c: 'b', p: [102, 81], t: 90, k: 0, l: [[-88, 0], [-92, 2]], a: [[-120, 190], [-115, 185]], f: -1, as: 0.65 },
+      { c: 'a', p: [88, 81], t: 90, k: 0, l: [[-92, 180], [-88, 178]], a: [[-60, -10], [-55, -5]], f: 1 },
+      { c: 'b', p: [102, 81], t: 90, k: 0, l: [[-88, 0], [-92, 2]], a: [[-120, 190], [-115, 185]], f: -1 },
     ],
   },
   {
@@ -155,7 +155,7 @@ export const POSITIONS = [
     descricao: 'Uma pessoa sentada, apoiada nas mãos para trás; a outra senta no colo, de frente.',
     dica: 'Quem está sentado descansa as costas nas mãos ou em almofadas. O ritmo é de balanço suave.',
     figuras: [
-      { c: 'a', p: [86, 91], t: 92, k: 0, l: [[190, 200], [185, 195]], a: [[200, 225], [205, 230]], f: -1, ls: 0.75 },
+      { c: 'a', p: [86, 91], t: 92, k: 0, l: [[190, 200], [185, 195]], a: [[200, 225], [205, 230]], f: -1 },
       { c: 'b', p: [70, 103], t: 110, k: 0, l: [[5, 3], [0, 0]], a: [[-115, -105], [-110, -100]], f: 1 },
     ],
   },
@@ -167,7 +167,7 @@ export const POSITIONS = [
     cenario: ['60,44 60,108','60,90 112,90','112,90 112,108'],
     figuras: [
       { c: 'a', p: [84, 71], t: 95, k: 0, l: [[-15, -65], [-10, -60]], a: [[-70, -40], [-60, -30]], f: 1 },
-      { c: 'b', p: [70, 81], t: 90, k: 0, l: [[0, -90], [2, -88]], a: [[-10, -20], [0, -10]], f: 1, as: 0.65 },
+      { c: 'b', p: [70, 81], t: 90, k: 0, l: [[0, -90], [2, -88]], a: [[-10, -20], [0, -10]], f: 1 },
     ],
   },
   {
@@ -177,7 +177,7 @@ export const POSITIONS = [
     dica: 'Um banco firme, na altura do quadril, evita desequilíbrio. Apoie-se na parede se precisar.',
     cenario: ['118,88 152,88','122,88 122,108','148,88 148,108'],
     figuras: [
-      { c: 'a', p: [94, 61], t: 90, k: 0, l: [[-92, -88], [0, -60]], a: [[-60, -10], [-55, -5]], f: 1, ls: 0.65 },
+      { c: 'a', p: [94, 61], t: 90, k: 0, l: [[-92, -88], [0, -60]], a: [[-60, -10], [-55, -5]], f: 1 },
       { c: 'b', p: [108, 61], t: 90, k: 0, l: [[-90, -90], [-92, -88]], a: [[-120, 190], [-115, 185]], f: -1 },
     ],
   },
@@ -210,7 +210,7 @@ export const POSITIONS = [
     dica: 'Exige força e firmeza: só tente se os dois estiverem confortáveis, e desça sem pressa se cansar.',
     cenario: ['30,10 30,108'],
     figuras: [
-      { c: 'a', p: [40, 68], t: 90, k: 0, l: [[20, -75], [28, -70]], a: [[30, 150], [35, 160]], f: 1, ls: 0.75 },
+      { c: 'a', p: [40, 68], t: 90, k: 0, l: [[20, -75], [28, -70]], a: [[30, 150], [35, 160]], f: 1 },
       { c: 'b', p: [53, 61], t: 90, k: 0, l: [[-95, -85], [-88, -92]], a: [[-95, -85], [-100, -80]], f: -1 },
     ],
   },

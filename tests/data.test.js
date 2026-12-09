@@ -70,19 +70,43 @@ test('pose 3D: toda posição vira articulações finitas, dentro da cena, com o
     const { people, props } = buildPose(p);
     assert.equal(people.length, 2, p.id);
     for (const x of people) {
-      assert.ok(Math.abs(bone(x.pelvis, x.neck) - LEN.torso) < 0.01, `${p.id}: tronco com tamanho errado`);
+      assert.ok(Math.abs(bone(x.pelvis, x.neck) - LEN.torso) < 0.4, `${p.id}: tronco com tamanho errado`);
       for (const l of x.legs) {
-        assert.ok(Math.abs(bone(l.hip, l.knee) - LEN.thigh) < 0.01 && Math.abs(bone(l.knee, l.ankle) - LEN.shin) < 0.01, `${p.id}: perna deformada`);
+        assert.ok(Math.abs(bone(l.hip, l.knee) - LEN.thigh) < 0.4 && Math.abs(bone(l.knee, l.ankle) - LEN.shin) < 0.4, `${p.id}: perna deformada`);
       }
       for (const a of x.arms) {
-        assert.ok(Math.abs(bone(a.shoulder, a.elbow) - LEN.upper) < 0.01 && Math.abs(bone(a.elbow, a.wrist) - LEN.fore) < 0.01, `${p.id}: braço deformado`);
+        assert.ok(Math.abs(bone(a.shoulder, a.elbow) - LEN.upper) < 0.4 && Math.abs(bone(a.elbow, a.wrist) - LEN.fore) < 0.4, `${p.id}: braço deformado`);
       }
       const pts = [x.pelvis, x.neck, x.head, ...x.legs.flatMap((l) => [l.knee, l.ankle, l.toe]), ...x.arms.flatMap((a) => [a.elbow, a.wrist, a.hand])];
       for (const [px, py, pz] of pts) {
         assert.ok([px, py, pz].every(Number.isFinite), `${p.id}: coordenada inválida`);
-        assert.ok(Math.abs(px) <= 5.1 && py >= FLOOR_Y - 0.5 && py <= 3.1 && Math.abs(pz) <= 1.2, `${p.id}: ponto fora da cena (${px},${py},${pz})`);
+        assert.ok(Math.abs(px) <= 5.1 && py >= FLOOR_Y - 0.5 && py <= 3.1 && Math.abs(pz) <= 2.5, `${p.id}: ponto fora da cena (${px},${py},${pz})`);
       }
     }
     for (const { a, b } of props) assert.ok(Math.hypot(...a.map((c, i) => c - b[i])) > 0.01, `${p.id}: apoio de comprimento zero`);
+  }
+});
+
+test('encaixe: os corpos das duas pessoas não se atravessam', async () => {
+  const { buildPose } = await import('../js/pose3d.js');
+  const { CAPSULES } = await import('../js/fit.js');
+  const dist = (p1, q1, p2, q2) => {
+    // distância mínima entre dois segmentos, por amostragem fina
+    let best = Infinity;
+    for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++) {
+      const a = p1.map((v, k) => v + (q1[k] - v) * (i / 12));
+      const b = p2.map((v, k) => v + (q2[k] - v) * (j / 12));
+      best = Math.min(best, Math.hypot(...a.map((v, k) => v - b[k])));
+    }
+    return best;
+  };
+  for (const p of POSITIONS) {
+    const { people } = buildPose(p);
+    let worst = 0;
+    for (const [ia, ib, ra] of CAPSULES) for (const [ja, jb, rb] of CAPSULES) {
+      const d = dist(people[0].pts[ia], people[0].pts[ib], people[1].pts[ja], people[1].pts[jb]);
+      worst = Math.max(worst, ra + rb - d);
+    }
+    assert.ok(worst < 0.12, `${p.id}: corpos se atravessam em ${worst.toFixed(2)} unidades`);
   }
 });

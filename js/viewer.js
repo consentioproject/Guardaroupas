@@ -246,9 +246,8 @@ export function createViewer(host) {
     // orientação do corpo: o manequim olha para +z, tem a esquerda em +x e a cabeça em +y
     const { left, up, front } = p.frame;
     const body = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(new Vector3(...left), new Vector3(...up), new Vector3(...front)));
-    // qual das duas pernas/braços do desenho é a esquerda
-    const leftLane = Math.abs(left[2]) > 0.3 ? (left[2] > 0 ? 1 : 0) : (left[1] > 0 ? 1 : 0);
-    const lane = (list, side) => list[side === 'Left' ? leftLane : 1 - leftLane];
+    // no desenho, o índice 1 de cada par de pernas/braços é o lado esquerdo
+    const lane = (list, side) => list[side === 'Left' ? 1 : 0];
     const aims = {};
     for (const side of ['Left', 'Right']) {
       const l = lane(p.legs, side);
@@ -258,7 +257,7 @@ export function createViewer(host) {
       aims[`${side}Arm`] = [`${side}ForeArm`, tv(a.shoulder, a.elbow)];
       aims[`${side}ForeArm`] = [`${side}Hand`, tv(a.elbow, a.wrist)];
     }
-    const tilt = new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), (p.tilt * Math.PI) / 180);
+    aims.Neck = ['Head', tv(p.neck, p.head)];
 
     const place = (bone, parentW) => {
       const name = key(bone.name);
@@ -270,8 +269,6 @@ export function createViewer(host) {
         const delta = world.clone().multiply(bindW.get(name).clone().invert()); // quanto o osso já girou
         const carried = bindP.get(child).clone().sub(bindP.get(name)).normalize().applyQuaternion(delta);
         world = new Quaternion().setFromUnitVectors(carried, target).multiply(world);
-      } else if (name === 'Neck') {
-        world = tilt.clone().multiply(world);
       }
       bone.quaternion.copy(parentW.clone().invert().multiply(world));
       for (const c of bone.children) if (c.isBone) place(c, world);
