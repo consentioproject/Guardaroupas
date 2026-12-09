@@ -10,9 +10,11 @@ import {
 import { FLOOR_Y, buildPose } from './pose3d.js';
 
 const COLORS = { a: 0xff7eb6, b: 0x5b92ff }; // rosa e azul
-const LIMB_R = 0.3;
-const TORSO_R = 0.42;
-const HEAD_R = 0.56;
+// Raios (início, fim) de cada trecho do membro: coxa → canela, braço → antebraço.
+const TAPER = {
+  leg: [[0.36, 0.26], [0.26, 0.17], [0.17, 0.14]],
+  arm: [[0.23, 0.17], [0.17, 0.13], [0.13, 0.11]],
+};
 const START_YAW = -0.55;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -81,11 +83,11 @@ export function createViewer(host) {
     return m;
   }
 
-  function tube(a, b, r, mat) {
+  function tube(a, b, r0, r1, mat) {
     const va = new Vector3(...a);
     const dir = new Vector3(...b).sub(va);
     const len = dir.length();
-    const geo = new CylinderGeometry(r, r, len, 22, 1);
+    const geo = new CylinderGeometry(r1, r0, len, 22, 1);
     disposables.push(geo);
     const m = new Mesh(geo, mat);
     m.position.copy(va).addScaledVector(dir, 0.5);
@@ -107,18 +109,64 @@ export function createViewer(host) {
     return m;
   }
 
+  // Elipsoide com o eixo maior ao longo de dir; (espessura, comprimento, largura).
+  function ellipsoid(c, dir, [rt, rl, rw], mat) {
+    const m = new Mesh(sphereGeo, mat);
+    m.scale.set(rt, rl, rw);
+    m.position.set(...c);
+    m.quaternion.setFromUnitVectors(up, new Vector3(...dir).normalize());
+    m.castShadow = true;
+    return m;
+  }
+
+  // Ponto e direção do tronco a uma fração s (0 = pescoço, 1 = quadril).
+  function spineAt(spine, s) {
+    const lens = spine.slice(1).map((b, i) => Math.hypot(b[0] - spine[i][0], b[1] - spine[i][1]));
+    let want = s * lens.reduce((x, y) => x + y, 0);
+    let k = 0;
+    while (k < lens.length - 1 && want > lens[k]) want -= lens[k++];
+    const a = spine[k];
+    const b = spine[k + 1];
+    const u = lens[k] ? want / lens[k] : 0;
+    return { p: a.map((v, i) => v + (b[i] - v) * u), dir: b.map((v, i) => v - a[i]) };
+  }
+
+  function addPerson(p, face) {
+    const mat = mats[p.c];
+    const len = p.limbs.filter((l) => l.torso).reduce((n, l) => n + Math.hypot(l.b[0] - l.a[0], l.b[1] - l.a[1]), 0);
+    const top = p.spine[0];
+    // tronco: cintura, peito (ombros largos) e quadril
+    for (let i = 1; i < p.spine.length; i++) stage.add(tube(p.spine[i - 1], p.spine[i], 0.3, 0.3, mat));
+    const chest = spineAt(p.spine, 0.3);
+    stage.add(ellipsoid(chest.p, chest.dir, [0.38, Math.max(0.55, 0.34 * len), 0.54], mat));
+    const hip = spineAt(p.spine, 0.86);
+    stage.add(ellipsoid(hip.p, hip.dir, [0.34, Math.max(0.42, 0.2 * len), 0.5], mat));
+    // pescoço e cabeça
+    const neck = new Vector3(...p.head).sub(new Vector3(...top));
+    stage.add(tube(top, p.head, 0.16, 0.16, mat));
+    stage.add(ellipsoid(p.head, neck.lengthSq() > 0.01 ? neck.toArray() : [0, 1, 0], [0.4, 0.5, 0.4], mat));
+    // braços e pernas afinando, com articulações, mãos e pés
+    for (const l of p.limbs) {
+      if (l.torso) continue;
+      const [r0, r1] = TAPER[l.kind][Math.min(l.depth, 2)];
+      const rEnd = l.leaf ? (l.kind === 'leg' ? 0.17 : 0.12) : r1;
+      stage.add(tube(l.a, l.b, r0, rEnd, mat));
+      if (l.depth === 0) stage.add(ball(l.a, r0, mat)); // ombro / quadril
+      if (!l.leaf) stage.add(ball(l.b, rEnd, mat)); // cotovelo / joelho
+      else if (l.kind === 'leg') stage.add(ellipsoid([l.b[0] + face * 0.1, l.b[1] - 0.03, l.b[2]], [1, 0, 0], [0.15, 0.3, 0.17], mat)); // pé
+      else stage.add(ball(l.b, 0.17, mat)); // mão
+    }
+  }
+
   function setPose(pos) {
     stage.clear();
     for (const g of disposables.splice(0)) g.dispose();
     const { people, props } = buildPose(pos);
     for (const s of props) stage.add(slab(s.a, s.b));
-    for (const p of people) {
-      for (const l of p.limbs) {
-        const r = l.torso ? TORSO_R : LIMB_R;
-        stage.add(tube(l.a, l.b, r, mats[p.c]), ball(l.a, r, mats[p.c]), ball(l.b, r, mats[p.c]));
-      }
-      stage.add(ball(p.head, HEAD_R, mats[p.c]));
-    }
+    people.forEach((p, i) => {
+      const other = people[1 - i];
+      addPerson(p, other && other.head[0] < p.head[0] ? -1 : 1);
+    });
     canvas.setAttribute('aria-label', `Modelo 3D esquemático: ${pos.nome}. Arraste para girar, ou use as setas do teclado.`);
     world.rotation.y = START_YAW;
     autoRotate = !reducedMotion;
