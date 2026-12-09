@@ -1,11 +1,10 @@
-// Service worker: deixa o app abrir offline. Rede primeiro (para pegar atualizações),
-// cache como reserva. Só trata requisições do próprio site.
+// Service worker: abre offline. Rede primeiro (pega atualizações), cache como reserva.
+// Ao ativar, apaga o cache do app antigo (guarda-roupa) que estava neste mesmo endereço.
 
-const CACHE = 'guardaroupas-v3';
+const CACHE = 'sorteio-v1';
 const ASSETS = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
-  'js/app.js', 'js/catalog.js', 'js/db.js', 'js/colors.js', 'js/weather.js', 'js/outfit.js',
-  'js/dom.js', 'js/config.js', 'js/auth.js', 'js/login.js', 'js/tryon.js',
+  'js/app.js', 'js/bag.js', 'js/figure.js', 'js/positions.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

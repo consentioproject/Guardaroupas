@@ -3,36 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#14110f">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Guarda-roupa">
-  <title>Guarda-roupa</title>
+  <meta name="apple-mobile-web-app-title" content="Sorteio">
+  <title>Sorteio a dois</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <h1>Guarda-roupa</h1>
-    <div class="top-actions">
-      <button id="addBtn" class="pill-btn" aria-label="Adicionar peça">＋ Peça</button>
-      <button id="menuBtn" class="icon-btn" aria-label="Backup e dados">⋯</button>
-    </div>
-  </header>
+  <main>
+    <header>
+      <h1>Sorteio a dois</h1>
+      <p class="adults">Conteúdo para maiores de 18 anos.</p>
+    </header>
 
-  <main id="view" aria-live="polite"></main>
+    <section id="card" class="card" aria-live="polite">
+      <p class="empty">Toque em <strong>Sortear</strong> para escolher uma posição.</p>
+    </section>
 
-  <nav class="tabbar" aria-label="Seções">
-    <button data-tab="today"><span>✨</span>Hoje</button>
-    <button data-tab="closet"><span>👚</span>Armário</button>
-    <button data-tab="history"><span>🗓</span>Histórico</button>
-  </nav>
+    <button id="draw" class="draw" type="button">Sortear</button>
+    <p id="left" class="left" aria-live="polite"></p>
 
-  <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
-  <input id="galleryInput" type="file" accept="image/*" multiple hidden>
-
+    <footer>
+      <p>Combinem antes. Qualquer um pode dizer “pula” e sortear outra, sem precisar explicar.</p>
+      <p>Ilustrações esquemáticas, sem pretensão de realismo. Este app não coleta nem guarda nenhum dado.</p>
+    </footer>
+  </main>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
