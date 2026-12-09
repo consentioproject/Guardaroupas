@@ -3,9 +3,9 @@
 // createViewer() devolve null se o aparelho não suportar WebGL (o app usa o SVG).
 
 import {
-  BoxGeometry, BufferGeometry, CircleGeometry, DirectionalLight, Float32BufferAttribute, Group,
-  HemisphereLight, Mesh, MeshStandardMaterial, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry,
-  Scene, ShadowMaterial, SphereGeometry, Vector3, WebGLRenderer,
+  BoxGeometry, BufferGeometry, CircleGeometry, DirectionalLight, Float32BufferAttribute, GLTFLoader,
+  Group, HemisphereLight, Matrix4, Mesh, MeshStandardMaterial, PCFSoftShadowMap, PerspectiveCamera,
+  PlaneGeometry, Quaternion, Scene, ShadowMaterial, SphereGeometry, Vector3, WebGLRenderer, cloneSkinned,
 } from './vendor/three.bundle.min.js';
 import { FLOOR_Y, buildPose } from './pose3d.js';
 
@@ -17,6 +17,9 @@ const TORSO = [[0, 0.05, 0.05], [0.05, 0.24, 0.34], [0.17, 0.3, 0.46], [0.3, 0.2
 const LEG = [[0, 0.27], [0.1, 0.27], [0.3, 0.2], [0.5, 0.15], [0.6, 0.17], [0.72, 0.16], [0.9, 0.1], [1, 0.09]];
 const ARM = [[0, 0.16], [0.12, 0.15], [0.3, 0.13], [0.43, 0.105], [0.55, 0.115], [0.7, 0.09], [0.79, 0.07], [0.87, 0.095], [0.96, 0.08], [1, 0.03]];
 const NECK = [[0, 0.14], [1, 0.12]];
+const MODEL_URL = new URL('./vendor/body.glb', import.meta.url).href;
+const M_TO_UNITS = 2.55; // o manequim tem 1,8 m; 20 px = 1 unidade e 1 m = 51 px
+const key = (n) => n.replace('mixamorig:', '').replace('mixamorig', '');
 const START_YAW = -0.55;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -194,12 +197,105 @@ export function createViewer(host) {
     return m;
   }
 
+  /* ---------- manequim com esqueleto (X Bot): posto por ossos, a partir do esqueleto 2D ---------- */
+  let model = null; // { scene, bindW: Map(nome -> Quaternion), bindP: Map(nome -> Vector3) }
+  let current = null;
+  let modelDone;
+  const ready = new Promise((resolve) => { modelDone = resolve; });
+  new GLTFLoader().load(MODEL_URL, (gltf) => {
+    const scene = gltf.scene;
+    scene.updateMatrixWorld(true);
+    const bindW = new Map();
+    const bindP = new Map();
+    scene.traverse((o) => {
+      if (o.isBone) {
+        bindW.set(key(o.name), o.getWorldQuaternion(new Quaternion()));
+        bindP.set(key(o.name), o.getWorldPosition(new Vector3()));
+      }
+    });
+    model = { scene, bindW, bindP };
+    modelDone();
+    if (current) setPose(current);
+  }, undefined, () => modelDone()); // sem o modelo, continua com os corpos de curvas
+
+  const joint = { a: 0x8a2f5c, b: 0x2a4a9a };
+  const skinMats = {};
+  for (const c of ['a', 'b']) {
+    skinMats[c] = {
+      body: new MeshStandardMaterial({ color: COLORS[c], roughness: 0.42, metalness: 0.08 }),
+      joints: new MeshStandardMaterial({ color: joint[c], roughness: 0.6, metalness: 0.1 }),
+    };
+  }
+  const tv = (a, b) => new Vector3(...b).sub(new Vector3(...a)).normalize();
+
+  function skinnedPerson(p) {
+    const { bindW, bindP } = model;
+    const root = cloneSkinned(model.scene);
+    const bones = {};
+    root.traverse((o) => {
+      if (o.isBone) bones[key(o.name)] = o;
+      if (o.isSkinnedMesh) {
+        o.material = key(o.name).includes('Joints') ? skinMats[p.c].joints : skinMats[p.c].body;
+        o.castShadow = true;
+        o.receiveShadow = true;
+        o.frustumCulled = false;
+        disposables.push({ dispose: () => o.skeleton.dispose() });
+      }
+    });
+
+    // orientação do corpo: o manequim olha para +z, tem a esquerda em +x e a cabeça em +y
+    const { left, up, front } = p.frame;
+    const body = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(new Vector3(...left), new Vector3(...up), new Vector3(...front)));
+    // qual das duas pernas/braços do desenho é a esquerda
+    const leftLane = Math.abs(left[2]) > 0.3 ? (left[2] > 0 ? 1 : 0) : (left[1] > 0 ? 1 : 0);
+    const lane = (list, side) => list[side === 'Left' ? leftLane : 1 - leftLane];
+    const aims = {};
+    for (const side of ['Left', 'Right']) {
+      const l = lane(p.legs, side);
+      const a = lane(p.arms, side);
+      aims[`${side}UpLeg`] = [`${side}Leg`, tv(l.hip, l.knee)];
+      aims[`${side}Leg`] = [`${side}Foot`, tv(l.knee, l.ankle)];
+      aims[`${side}Arm`] = [`${side}ForeArm`, tv(a.shoulder, a.elbow)];
+      aims[`${side}ForeArm`] = [`${side}Hand`, tv(a.elbow, a.wrist)];
+    }
+    const tilt = new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), (p.tilt * Math.PI) / 180);
+
+    const place = (bone, parentW) => {
+      const name = key(bone.name);
+      let world = parentW.clone().multiply(bone.quaternion); // propaga o pai como está
+      if (name === 'Hips') {
+        world = body.clone().multiply(bindW.get(name));
+      } else if (aims[name]) {
+        const [child, target] = aims[name];
+        const delta = world.clone().multiply(bindW.get(name).clone().invert()); // quanto o osso já girou
+        const carried = bindP.get(child).clone().sub(bindP.get(name)).normalize().applyQuaternion(delta);
+        world = new Quaternion().setFromUnitVectors(carried, target).multiply(world);
+      } else if (name === 'Neck') {
+        world = tilt.clone().multiply(world);
+      }
+      bone.quaternion.copy(parentW.clone().invert().multiply(world));
+      for (const c of bone.children) if (c.isBone) place(c, world);
+    };
+    const hips = bones.Hips;
+    place(hips, hips.parent.getWorldQuaternion(new Quaternion()));
+
+    root.updateMatrixWorld(true);
+    const mid = bones.LeftUpLeg.getWorldPosition(new Vector3()).add(bones.RightUpLeg.getWorldPosition(new Vector3())).multiplyScalar(0.5);
+    const holder = new Group();
+    holder.add(root);
+    holder.scale.setScalar(M_TO_UNITS);
+    holder.position.set(...p.pelvis).sub(mid.multiplyScalar(M_TO_UNITS));
+    return holder;
+  }
+
   function setPose(pos) {
     stage.clear();
     for (const g of disposables.splice(0)) g.dispose();
     const { people, props } = buildPose(pos);
     for (const s of props) stage.add(slab(s.a, s.b));
-    for (const p of people) addPerson(p, mats[p.c]);
+    current = pos;
+    if (model) for (const p of people) stage.add(skinnedPerson(p));
+    else for (const p of people) addPerson(p, mats[p.c]);
     canvas.setAttribute('aria-label', `Modelo 3D esquemático: ${pos.nome}. Arraste para girar, ou use as setas do teclado.`);
     world.rotation.y = START_YAW;
     autoRotate = !reducedMotion;
@@ -255,5 +351,5 @@ export function createViewer(host) {
   }
   requestAnimationFrame(frame);
 
-  return { setPose, canvas };
+  return { setPose, canvas, ready };
 }

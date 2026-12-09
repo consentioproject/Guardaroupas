@@ -12,7 +12,9 @@
 //     l: [[coxa, canela], [coxa, canela]],   as duas pernas
 //     a: [[braço, antebraço], [braço, antebraço]],   os dois braços
 //     f: 1 | -1,        para que lado a pessoa olha (opcional: padrão = para o parceiro)
-//     ls, as }           abertura lateral das pernas / dos braços em z (opcional; 0,24 e 0,5)
+//     fl: true,          de bruços (a frente do corpo para baixo)  (opcional)
+//     fz: 1 | -1,        deitado de lado, com a frente voltada para +z / -z (opcional)
+//     ls, as }           abertura lateral das pernas / dos braços no desenho de reserva
 //
 // Cada posição ainda pode ter "z: [za, zb]" (profundidade das duas pessoas; padrão 0 e 0).
 
@@ -20,19 +22,20 @@ export const PX_PER_UNIT = 20;
 
 // Comprimentos em px (1 unidade 3D = 20 px). Uma pessoa em pé tem ~92 px (4,6 unidades).
 export const LEN = {
-  torso: 26, // quadril → base do pescoço
-  shoulder: 3, // base do pescoço → articulação do ombro (para baixo, ao longo do tronco)
-  head: 10, // base do pescoço → centro da cabeça
-  thigh: 22,
-  shin: 22,
-  foot: 11,
-  upper: 15.5,
-  fore: 13.5,
-  hand: 7,
+  torso: 27, // quadril → base do pescoço
+  shoulder: 3.1, // base do pescoço → articulação do ombro (para baixo, ao longo do tronco)
+  head: 9.2, // base do pescoço → centro da cabeça
+  thigh: 22.6,
+  shin: 22.7,
+  foot: 11.7,
+  upper: 14.2,
+  fore: 14.4,
+  hand: 9.7,
 };
 
 const rad = (d) => (d * Math.PI) / 180;
 export const dir = (deg) => [Math.cos(rad(deg)), -Math.sin(rad(deg))];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const add = (p, d, n) => [p[0] + d[0] * n, p[1] + d[1] * n];
 
 // Vira o pé para o lado em que a pessoa olha.
@@ -77,4 +80,21 @@ export function joints2d(sk) {
     ...sk.legs.flatMap((l) => [l.knee, l.ankle, l.toe]),
     ...sk.arms.flatMap((a) => [a.elbow, a.wrist, a.hand]),
   ];
+}
+
+// Orientação do corpo no espaço 3D (x direita, y cima, z para o observador):
+// up = do quadril ao pescoço, front = para onde o peito aponta, left = o lado esquerdo da pessoa.
+export function bodyFrame(f, face) {
+  const th = rad(f.t);
+  const up = [Math.cos(th), Math.sin(th), 0];
+  let front;
+  if (f.fz) {
+    front = [0, 0, f.fz];
+  } else {
+    const a = [-Math.sin(th), Math.cos(th), 0];
+    let sign = Math.abs(a[0]) > 0.25 ? Math.sign(a[0]) * face : Math.sign(a[1]) || 1; // de pé: para onde olha; deitado: barriga para cima
+    if (f.fl) sign = -sign;
+    front = a.map((v) => v * sign);
+  }
+  return { up, front, left: cross(up, front) };
 }

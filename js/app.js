@@ -17,6 +17,8 @@ async function ensureViewer() {
   try {
     const { createViewer } = await import('./viewer.js');
     viewer = createViewer(stage);
+    // espera o modelo humano carregar (no máximo 4 s) para o primeiro desenho já sair completo
+    if (viewer) await Promise.race([viewer.ready, new Promise((r) => setTimeout(r, 4000))]);
   } catch {
     viewer = null;
   }
