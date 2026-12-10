@@ -1,7 +1,7 @@
 // Service worker: abre offline. Rede primeiro (pega atualizações), cache como reserva.
 // Ao ativar, apaga o cache do app antigo (guarda-roupa) que estava neste mesmo endereço.
 
-const CACHE = 'sorteio-v8';
+const CACHE = 'sorteio-v9';
 const ASSETS = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'js/app.js', 'js/bag.js', 'js/figure.js', 'js/positions.js', 'js/pose3d.js', 'js/rig.js', 'js/fit.js', 'js/viewer.js',

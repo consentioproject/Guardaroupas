@@ -17,7 +17,7 @@ npm test                      # testes unitários (Node, sem dependências)
 - `js/positions.js`: os dados (nome, descrição, dica e os desenhos 2D de cada posição).
 - `js/bag.js`: sorteio sem repetição até esgotar a rodada, e sem repetir na virada.
 - `js/pose3d.js`: converte o desenho 2D em geometria 3D (testável em Node).
-- `js/rig.js`: esqueleto humano em 2D (proporções fixas) usado por todas as posições; `js/pose3d.js` o leva para 3D e `js/fit.js` ajusta o encaixe (os corpos têm volume e não se atravessam; braços e pernas contornam o parceiro).
+- `js/rig.js`: esqueleto humano em 2D (proporções fixas) usado por todas as posições; `js/pose3d.js` o leva para 3D e `js/fit.js` ajusta o encaixe (os corpos têm volume e não se atravessam; braços e pernas contornam o parceiro; joelhos e cotovelos são dobradiças que não dobram ao contrário, e `kz` afasta os joelhos para o lado).
 - `js/viewer.js`: cena Three.js; posa o manequim humanoide `js/vendor/body.glb` (ossos apontados pelo esqueleto de cada pose), sombra, giro por arrasto ou setas. Sem o modelo, usa corpos de curvas.
 - `js/figure.js`: desenho SVG, usado de reserva em aparelhos sem WebGL.
 - `js/vendor/body.glb`: manequim "X Bot" (Mixamo, via exemplos do three.js); uso em projeto próprio, não redistribuir isoladamente. Detalhes em `js/vendor/README.txt`.

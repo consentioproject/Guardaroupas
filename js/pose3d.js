@@ -45,6 +45,23 @@ function personPoints(fig, face, z) {
     pts[IDX.wrist[k]] = world(a.wrist, sd, SHOULDER_HALF);
     pts[IDX.hand[k]] = world(a.hand, sd, SHOULDER_HALF);
   }
+  // Joelhos afastados para os lados (eixo z do mundo): fig.kz = [lado 0, lado 1]. O tornozelo fica
+  // onde estava e o osso mantém o comprimento; assim a perna dobra para fora do plano do desenho.
+  (fig.kz ?? []).forEach((dz, k) => {
+    if (!dz) return;
+    const h = pts[IDX.hip[k]];
+    const kn = pts[IDX.knee[k]];
+    const an = pts[IDX.ankle[k]];
+    const to = pts[IDX.toe[k]];
+    const L1 = Math.hypot(kn[0] - h[0], kn[1] - h[1], kn[2] - h[2]);
+    const L2 = Math.hypot(an[0] - kn[0], an[1] - kn[1], an[2] - kn[2]);
+    const nk = norm([kn[0] - h[0], kn[1] - h[1], kn[2] - h[2] + dz]).map((c, i) => h[i] + c * L1);
+    const na = norm([an[0] - nk[0], an[1] - nk[1], an[2] - nk[2]]).map((c, i) => nk[i] + c * L2);
+    const foot = [to[0] - an[0], to[1] - an[1], to[2] - an[2]];
+    pts[IDX.knee[k]] = nk;
+    pts[IDX.ankle[k]] = na;
+    pts[IDX.toe[k]] = na.map((c, i) => c + foot[i]);
+  });
   return pts;
 }
 

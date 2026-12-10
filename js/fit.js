@@ -39,6 +39,15 @@ for (let k = 0; k < 2; k++) {
   FLOOR_R[IDX.elbow[k]] = 0.14; FLOOR_R[IDX.wrist[k]] = 0.11; FLOOR_R[IDX.hand[k]] = 0.08;
 }
 
+// Limites das articulações: joelho e cotovelo são dobradiças que só dobram para um lado
+// (joelho para trás, cotovelo para a frente do corpo). Tolerância pequena de hiperextensão.
+const HINGES = [];
+for (let k = 0; k < 2; k++) {
+  HINGES.push({ a: IDX.hip[k], b: IDX.knee[k], c: IDX.ankle[k], sign: 1 }); // joelho
+  HINGES.push({ a: IDX.shoulder[k], b: IDX.elbow[k], c: IDX.wrist[k], sign: -1 }); // cotovelo
+}
+const HYPER = 0.04;
+
 const MARGIN = 0.02;
 const PULL = 0.025; // quanto cada ponto volta para a pose desenhada a cada passo
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -114,6 +123,33 @@ function pushOutOfSlab(p, r, slab, half) {
   p[1] += ny * (min - d);
 }
 
+const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit = (v) => { const l = len(v) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+
+// Frente do corpo a partir do tronco já ajustado.
+function frontOf(pts) {
+  const up = unit(sub(pts[IDX.neck], pts[IDX.pelvis]));
+  const left = unit(sub(pts[IDX.shoulder[1]], pts[IDX.shoulder[0]]));
+  return unit(cross3(left, up));
+}
+
+// Impede que joelho e cotovelo dobrem ao contrário (hiperextensão).
+function limitHinges(pts) {
+  const front = frontOf(pts);
+  for (const { a, b, c, sign } of HINGES) {
+    const t = unit(sub(pts[b], pts[a]));
+    const L2 = len(sub(pts[c], pts[b]));
+    const straight = [pts[b][0] + t[0] * L2, pts[b][1] + t[1] * L2, pts[b][2] + t[2] * L2];
+    const d = sub(pts[c], straight);
+    const over = sign * dot(d, front) - 0; // >0: dobrando no sentido proibido
+    if (over > HYPER) {
+      const amt = over - HYPER;
+      push(pts[c], front, -sign * amt * 0.6);
+      push(pts[b], front, sign * amt * 0.4);
+    }
+  }
+}
+
 // people: [{ pts: [[x,y,z] x 19] }]; props: [{a:[x,y,z], b:[x,y,z]}]; floorY: altura do chão.
 // Devolve os mesmos objetos com pts ajustados (modifica no lugar).
 export function fit(people, props, floorY, iterations = 70) {
@@ -156,6 +192,7 @@ export function fit(people, props, floorY, iterations = 70) {
       q[1] += (target[i][k][1] - q[1]) * PULL;
       q[2] += (target[i][k][2] - q[2]) * PULL;
     }));
+    people.forEach((p) => limitHinges(p.pts));
     relaxLengths(3);
   }
   relaxLengths(20);
