@@ -39,7 +39,7 @@ export const POSITIONS = [
     nome: 'Conchinha',
     descricao: 'De lado, uma pessoa encaixada atrás da outra, como colheres.',
     dica: 'Ótima para ritmo lento, abraço e preguiça; combina com manhã de domingo.',
-    z: [-0.35, 0.3],
+    z: [-0.4, 0.4],
     figuras: [
       { c: 'a', p: [108, 103], t: 180, k: 0, l: [[25, -15], [30, -10]], a: [[190, 185], [200, 190]], f: -1, fz: 1, kz: [0.2, 0.45] },
       { c: 'b', p: [103, 102], t: 180, k: 0, l: [[30, -20], [35, -15]], a: [[185, 185], [195, 180]], f: -1, fz: 1, kz: [0.2, 0.45] },
@@ -93,8 +93,8 @@ export const POSITIONS = [
     dica: 'Movimentos pequenos e sem pressa. É boa para ficar um tempão relaxando.',
     z: [-0.45, 0.45],
     figuras: [
-      { c: 'a', p: [92, 103], t: 180, k: 0, l: [[35, -10], [20, -15]], a: [[190, 185], [200, 190]] },
-      { c: 'b', p: [128, 103], t: 0, k: 0, l: [[145, 175], [160, 185]], a: [[0, 0], [10, 5]], f: -1 },
+      { c: 'a', p: [92, 103], t: 180, k: 0, l: [[35, -10], [20, -15]], a: [[190, 185], [200, 190]], fz: 1 },
+      { c: 'b', p: [128, 103], t: 0, k: 0, l: [[145, 175], [160, 185]], a: [[0, 0], [10, 5]], f: -1, fz: -1 },
     ],
   },
   {
